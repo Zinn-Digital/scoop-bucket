@@ -19,7 +19,10 @@ jobs:
         shell: pwsh
         run: |
           $v = "${{ inputs.version }}"
-          $base = "https://raw.githubusercontent.com/Zinn-Digital/winget-pkgs/zinnector-$v/manifests/z/ZinnDigital/Zinnector/$v"
+          # Pin the branch to its commit: raw.githubusercontent.com caches a branch URL for minutes.
+          $sha = (Invoke-RestMethod -Uri "https://api.github.com/repos/Zinn-Digital/winget-pkgs/commits/zinnector-$v" -Headers @{ Authorization = "Bearer ${{ github.token }}" }).sha
+          Write-Host "manifests at Zinn-Digital/winget-pkgs@$sha"
+          $base = "https://raw.githubusercontent.com/Zinn-Digital/winget-pkgs/$sha/manifests/z/ZinnDigital/Zinnector/$v"
           New-Item -ItemType Directory -Force m | Out-Null
           foreach ($f in "ZinnDigital.Zinnector.yaml", "ZinnDigital.Zinnector.installer.yaml", "ZinnDigital.Zinnector.locale.en-US.yaml") {
             Invoke-WebRequest -Uri "$base/$f" -OutFile "m/$f"
