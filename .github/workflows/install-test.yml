@@ -1,0 +1,34 @@
+# Installs zinnector from this bucket on a clean Windows runner and runs it.
+# On demand only: the platform repository dispatches it after a manifest change.
+name: install-test
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Install Scoop
+        shell: pwsh
+        run: |
+          Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser -Force
+          Invoke-RestMethod -Uri https://get.scoop.sh -OutFile install.ps1
+          .\install.ps1 -RunAsAdmin
+          Add-Content $env:GITHUB_PATH "$env:USERPROFILE\scoop\shims"
+      - name: Install zinnector from this bucket
+        shell: pwsh
+        run: |
+          scoop bucket add zinn "https://github.com/${{ github.repository }}"
+          scoop install zinn/zinnector
+          if ($LASTEXITCODE -ne 0) { throw "scoop install failed" }
+      - name: Run it
+        shell: pwsh
+        run: |
+          $v = zinnector --version
+          $a = zinn --version
+          Write-Host "zinnector $v / zinn $a"
+          $want = (Get-Content "$env:USERPROFILE\scoop\buckets\zinn\bucket\zinnector.json" | ConvertFrom-Json).version
+          if ($v -ne $want -or $a -ne $want) { throw "expected $want, got '$v' / '$a'" }
+          zinnector --help | Select-Object -First 5
