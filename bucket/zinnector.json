@@ -9,18 +9,21 @@
     "hash": "3811a907c9b999ca8cc73b2e5811575364371cfb80873542cb95414eef4f80ab",
     "installer": {
         "script": [
-            "$npm = Join-Path $dir 'npm'",
-            "npm install --global --prefix $npm --no-audit --no-fund --loglevel=error \"zinnector@$version\"",
-            "if ($LASTEXITCODE -ne 0) { throw 'npm install of zinnector failed' }"
+            "$node = Join-Path (appdir 'nodejs-lts' $global) 'current'",
+            "if (-not (Test-Path (Join-Path $node 'node.exe'))) { throw 'nodejs-lts is not installed' }",
+            "& (Join-Path $node 'npm.cmd') install --global --prefix (Join-Path $dir 'npm') --no-audit --no-fund --loglevel=error \"zinnector@$version\"",
+            "if ($LASTEXITCODE -ne 0) { throw 'npm install of zinnector failed' }",
+            "$js = '%~dp0npm\\node_modules\\zinnector\\dist\\index.js'",
+            "Set-Content -Path (Join-Path $dir 'zinnector.cmd') -Encoding ascii -Value ('@\"' + (Join-Path $node 'node.exe') + '\" \"' + $js + '\" %*')"
         ]
     },
     "bin": [
         [
-            "npm\\zinnector.cmd",
+            "zinnector.cmd",
             "zinnector"
         ],
         [
-            "npm\\zinnector.cmd",
+            "zinnector.cmd",
             "zinn"
         ]
     ],
