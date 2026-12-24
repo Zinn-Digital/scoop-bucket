@@ -32,3 +32,6 @@ jobs:
           $want = (Get-Content "$env:USERPROFILE\scoop\buckets\zinn\bucket\zinnector.json" | ConvertFrom-Json).version
           if ($v -ne $want -or $a -ne $want) { throw "expected $want, got '$v' / '$a'" }
           zinnector --help | Select-Object -First 5
+          # `zinn` is its own program (dist/zinn.js): it must know `dev`, which zinnector does not.
+          zinn dev --help
+          if ($LASTEXITCODE -ne 0) { throw "zinn dev --help failed: the zinn shim is not dist/zinn.js" }
